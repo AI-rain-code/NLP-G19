@@ -1,0 +1,111 @@
+TRAM-BN G19 — NOTEBOOK 01 HISTORICAL BnSentMix EXPOSURE AUDIT
+Evidence-based best-effort archive review, 24 November 2026
+
+PURPOSE
+Establish traceable prior BnSentMix development exposures before freezing the new
+train/validation/test split. This is a review of recovered artifacts, not a guarantee
+that every earlier human inspection or public-LLM pretraining example is known.
+
+SOURCES INSPECTED
+- TRAM-BN Notebook 03 V3.2.1 results ZIP: run manifest, generated sentiment
+  candidates, 19,737-entry prioritized queue, 499-entry review selection;
+  both queue files have blank human-meaning/label-review/note columns.
+- Previous TRAM-BN annotation CSV containing 1,200 sentiment + 1,200 NLI
+  records. These are prior annotation records, not the new G19 600-item protocol.
+- Earlier Notebook 03 V3.3 / V3.4.2 outputs (NLI repair, not a new
+  BnSentMix sentiment classifier test).
+- Notebook 09 V7 audit output (NLI prediction/alignment audit).
+- TRAM_BN_Prior_Exposure_1519_Conservative.csv, its known source labels,
+  and the user-executed Notebook 01 v3 output archive.
+- Available prior research-conversation notes. One prior discussion described
+  a 240-item prioritized normalization review (193 sentiment, 47 NLI), but
+  the exact item-level completed review was not identified in the recovered
+  artifacts. We cannot prove whether every one of its 193 sentiment items is
+  covered by the 499-item or 1,200-item lists.
+
+CONFIRMED RECORD-LEVEL EXPOSURE CANDIDATES
+- 1,200 old sentiment annotation records.
+- 499 old Notebook 03 sentiment review-selected records.
+- 180 texts overlap between these two recovered sources.
+- Union = 1,200 + 499 - 180 = 1,519 distinct BnSentMix sentences.
+- All 499 review-selected texts are in the existing 1,519-row exposure CSV.
+- In the executed NB01 v3, all 1,519 matched the original BnSentMix source;
+  all are placed in TRAIN, with 18 additional connected-group neighbors also
+  assigned to TRAIN (1,537 group-connected records in total).
+- Known exposure records in new validation/test = 0; known exposure group
+  neighbors in new validation/test = 0.
+- 65 manually reviewed candidate near-duplicate pairs are GROUPed and do not
+  cross partitions.
+
+BROAD AUTOMATIC PROCESSING — DIFFERENT FROM TRACEABLE HUMAN REVIEW
+- Old Notebook 03 generated normalization candidates for 19,737 BnSentMix
+  sentiment rows: train 11,842, validation 3,947, old test 3,948.
+- Those files contain algorithmic normalization, risk flags, and aggregate
+  diagnostics. The existence of per-row outputs does NOT prove that a human
+  inspected every output or tuned a sentiment classifier on every item.
+- However, the whole source dataset has been used in exploratory work, and
+  we cannot certify that no additional individual records were examined or
+  that previous aggregate analyses did not affect research choices.
+- There is no confirmed additional BnSentMix sentiment classification
+  prediction/tuning log in the old Notebook 09 artifacts inspected (NLI-only).
+- Archived blank human-review fields in 499/19,737 candidate exports are not
+  evidence that nobody ever reviewed those examples elsewhere.
+
+CURRENT NB01 v3 EXECUTION (user's actual Kaggle ZIP)
+- Dataset file: BnSentMix.csv, SHA256
+  148f23eb3dc40c1012a973efec920eaccc39700a74e5bcfb56806b0bf389029d
+- Eligible unique rows = 19,778. TRAIN = 13,843; VALIDATION = 2,969;
+  TEST = 2,966. All known exposed rows in TRAIN.
+- Freeze state = PROVISIONAL_NOT_FINAL. The only failed freeze gate is
+  prior_exposure_audited_and_attested, because FINALIZE=False,
+  PRIOR_EXPOSURE_AUDITED=False and EXPOSURE_AUDIT_NOTE is blank.
+
+SCIENTIFIC INTERPRETATION
+This audit establishes that the 1,519 recovered review/annotation-selected
+records have been excluded from the newly planned validation and test sets.
+It does NOT establish that BnSentMix is a completely unseen source: the older
+notebook automatically processed most examples, and historical manual
+inspections not captured in uploaded files cannot be ruled out. Avoid the
+claim 'guaranteed independent / never previously seen / zero leakage'.
+No new Qwen3 test predictions should be run until final split IDs and
+models/prompts/thresholds are frozen using only training/validation.
+
+EXACT NEXT STEPS
+1) Preserve this audit and the 1,519-source CSV with NB01 outputs.
+2) Ask team members for additional archived handwritten notes, screenshots,
+   prompt logs, or sentiment prediction exports ONLY IF AVAILABLE. Any newly
+   identifiable BnSentMix examples used for development decisions must be
+   added to the prior-exposure CSV and the split regenerated BEFORE testing.
+3) If this recovered-record best-effort audit is the limit of available
+   history, document the limitations (including the unlinked 240-item review)
+   openly. The researchers can attest to completing that scoped archive audit
+   but must NOT describe it as an exhaustive reconstruction.
+4) After accepting that scope, set in NB01:
+      FINALIZE = True
+      PRIOR_EXPOSURE_AUDITED = True
+      EXPOSURE_AUDIT_NOTE = (
+        'Best-effort audit of archived TRAM-BN workflow: 1200 sentiment '
+        'annotation records plus 499 Notebook03 review selections '
+        '(180 overlap) give 1519 unique known prior-exposure texts; '
+        'all 1519 and connected duplicate groups are forced to TRAIN. '
+        'Old Notebook03 automatically processed 19737 BnSentMix sentences; '
+        'additional undocumented inspection cannot be ruled out, '
+        'including an unlinked older 240-item review. This is a '
+        'known-exposure-controlled split, not proof of a fully unseen corpus.'
+      )
+   Only set the audit flag TRUE if the team has genuinely completed and
+   agrees with the scoped evidence review; the flag itself does not audit data.
+5) Rerun NB01. Inspect 12_FREEZE_GATE_RESULTS.json: FROZEN_LOCKED and
+   known_exposure_holdout_rows==0; preserve the final split manifest hash.
+6) Avoid further use of old Notebook 03 results to choose new Qwen3 prompts,
+   normalizer corrections, training criteria or test subsets.
+7) In final reporting, disclose prior whole-corpus automatic processing and
+   limitations. If the project needs a truly newly collected external test,
+   obtain and lock independently sourced data after development.
+
+BOTTOM LINE
+The existing 1,519-row exposure file is evidence-based and sufficient to
+exclude identifiable previous annotation/review-selected items. The archive
+does not prove every other prior human exposure was absent. A documented,
+qualified best-effort freeze is defensible for this course project, not a
+claim of absolute historical or pretraining independence.
